@@ -15,8 +15,10 @@ Built with Claude Code. Inspired by moms who never measured anything.
 The web app has no backend of its own. Recipe requests go from the browser to a lightweight server proxy (`/api/messages`), which adds your Anthropic API key and forwards to Claude. The key never touches the browser.
 
 ```
-Browser → /api/messages (Vercel or server.py) → Anthropic API
+Browser (kitchen id + conversation) → /api/messages (builds the kitchen's prompt) → Anthropic API
 ```
+
+The browser never sends a system prompt. The function looks up the kitchen in `api/_family-data.js`, builds the prompt in `api/_prompt.js`, and rejects anything else, so the endpoint cannot be used as a free general-purpose model proxy.
 
 ---
 
@@ -59,7 +61,7 @@ Optional but high-impact fields:
 python setup.py
 ```
 
-This creates `web/family-data.js` with your family's data, plus `CLAUDE.md` and skill files if you use Claude Code.
+This creates `web/family-data.js` (for the page) and `api/_family-data.js` (for the server) with your family's data, plus `CLAUDE.md` and skill files if you use Claude Code. Run it again whenever you edit the profile; `npm test` checks the two data files match.
 
 **5. Add your API key**
 
@@ -68,10 +70,10 @@ The API key goes in your environment, not in any file that could be committed.
 For local development:
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-python server.py
+npx vercel dev
 ```
 
-Then open [http://localhost:8787](http://localhost:8787).
+Then open the local URL it prints (usually http://localhost:3000).
 
 **6. Optional: override the model**
 
@@ -105,7 +107,7 @@ When you build your own version, you control the limit. Set it in `web/app.js`:
 const DAILY_LIMIT = 25; // change to whatever suits your family
 ```
 
-This count lives in the browser, so treat it as a courtesy limit. The server (`api/_validate.js`) only accepts this app's kitchen prompts and caps input and output size; the spend cap below is the real backstop.
+This count lives in the browser, so treat it as a courtesy limit. The server (`api/_validate.js`) builds the prompt itself from the kitchen id and caps input and output size; the spend cap below is the real backstop.
 
 To protect against runaway costs, set a monthly spend cap in [Anthropic Console](https://console.anthropic.com) under Billing. A cap of $10–20/month is plenty for a family app.
 

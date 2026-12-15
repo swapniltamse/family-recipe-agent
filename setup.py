@@ -106,6 +106,11 @@ const FAMILY_DATA = {{
 """
 
 
+def generate_family_data_module(profile):
+    """Server copy for the Vercel function, which builds the system prompt itself."""
+    return generate_family_data_js(profile).replace("const FAMILY_DATA", "export const FAMILY_DATA", 1)
+
+
 def main():
     profile = load_profile()
     family_name = profile["family_name"]
@@ -130,11 +135,17 @@ def main():
         f.write(generate_family_data_js(profile))
     print("Generated web/family-data.js")
 
+    # api/_family-data.js (same data, ES module for the server)
+    os.makedirs("api", exist_ok=True)
+    with open("api/_family-data.js", "w", encoding="utf-8") as f:
+        f.write(generate_family_data_module(profile))
+    print("Generated api/_family-data.js")
+
     print(f"\nDone. {len(members)} family members configured for {family_name}.")
     print("Next steps:")
-    print("  1. Copy web/config.example.js to web/config.js")
-    print("  2. Add your Claude API key to web/config.js")
-    print("  3. Open web/index.html in a browser")
+    print("  1. Set ANTHROPIC_API_KEY in your environment (never in a file)")
+    print("  2. Run: npx vercel dev   (or deploy to Vercel)")
+    print("  3. Open the local URL it prints")
 
 
 if __name__ == "__main__":

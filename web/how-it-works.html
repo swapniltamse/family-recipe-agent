@@ -33,8 +33,8 @@
 
     <h2>Architecture</h2>
     <ul>
-      <li>A static page (HTML, CSS and plain JavaScript, no framework) builds the prompt for the chosen kitchen.</li>
-      <li>A Vercel Edge Function at <code>/api/messages</code> holds the API key, accepts only this site's kitchen prompts, caps input size and output length, chooses the model on the server, and forwards the request to Claude Haiku.</li>
+      <li>A static page (HTML, CSS and plain JavaScript, no framework) sends only the chosen kitchen and the conversation.</li>
+      <li>A Vercel Edge Function at <code>/api/messages</code> holds the API key, builds the kitchen's prompt on the server, caps input size and output length, chooses the model, and forwards the request to Claude Haiku. Because the browser never supplies a prompt, the endpoint cannot be reused as a general chatbot.</li>
       <li>Answers come back as Markdown and are sanitised with DOMPurify before they reach the page.</li>
       <li>Saved recipes and the daily count live in the browser's local storage. There are no accounts and no database.</li>
     </ul>
