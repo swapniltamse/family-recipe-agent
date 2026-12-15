@@ -23,4 +23,4 @@ Each member has her own agent. Use the skill to query her kitchen directly.
 - Edit `family-profile.yaml` to add or update family members
 - Run `python setup.py` to regenerate this file and all skill files
 - The richer your YAML, the more accurate the recipes — add tips, substitutions, and corrections for each cook
-- Open the web app at your deployed URL or run `python server.py` locally
+- Open the web app at your deployed URL or run `npx vercel dev` locally

@@ -1,5 +1,15 @@
 {
   "rewrites": [
+    { "source": "/how-it-works", "destination": "/web/how-it-works.html" },
     { "source": "/(.*)", "destination": "/web/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
   ]
 }
