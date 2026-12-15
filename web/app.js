@@ -1,7 +1,8 @@
 /* Family Recipe Agent: browser app.
    Screens: picker, input, result, cookbook. One state object, one render path per state. */
 
-const SITE_URL = 'https://familyrecipe.swapniltamse.com/';
+// Whatever domain this copy runs on, so shared links point to the right site in every copy.
+const SITE_URL = location.origin + '/';
 const DAILY_LIMIT = 25;
 
 const state = {
@@ -234,7 +235,7 @@ async function callKitchen(allMessages) {
 
 function isQuotaError(err) {
   const msg = (err.message || '').toLowerCase();
-  return err.status === 429 || err.status === 402 || /rate limit|quota|credit|billing|spend/.test(msg);
+  return err.status === 429 || err.status === 402 || /rate limit|usage limit|quota|credit|billing|spend/.test(msg);
 }
 
 /* ── Result states ── */
@@ -260,8 +261,8 @@ function showResultError(kind, err) {
     sub.textContent = 'Come back tomorrow, or make one for your own family. The code is free.';
     retry.hidden = true;
   } else if (kind === 'quota') {
-    title.textContent = 'This free demo has reached its limit for today.';
-    sub.textContent = 'Come back tomorrow, or make one for your own family. The code is free.';
+    title.textContent = 'This site has reached its spending limit for now.';
+    sub.textContent = 'Please come back later, or make one for your own family. The code is free.';
     retry.hidden = true;
   } else {
     title.textContent = 'The kitchen did not answer.';
@@ -278,9 +279,8 @@ function showResultError(kind, err) {
     box.prepend(img);
     const a = document.createElement('a');
     a.className = 'secondary-btn quota-link';
-    a.href = 'https://github.com/swapniltamse/family-recipe-agent#setup';
-    a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Read the setup guide';
+    a.href = '/make-your-own';
+    a.textContent = 'Make one for your family';
     box.appendChild(a);
   }
   box.hidden = false;
@@ -552,7 +552,9 @@ async function copyText(text, okMsg) {
 }
 
 async function shareApp() {
-  const text = 'Describe a dish from memory and get the recipe back, in the style of five Maharashtrian and Karwarian home cooks.';
+  const n = FAMILY_DATA.members.length;
+  const cooks = n === 1 ? 'one home cook' : n + ' home cooks';
+  const text = `Describe a dish from memory and get the recipe back, in the style of ${cooks} (${FAMILY_DATA.cuisines.join(', ')}).`;
   track('site_shared', {});
   if (navigator.share) {
     try { await navigator.share({ title: FAMILY_DATA.familyName, text, url: SITE_URL }); return; }
@@ -579,6 +581,8 @@ function toggleTheme() {
 /* ── Analytics ── */
 function initAnalytics() {
   if (!window.CONFIG || !CONFIG.gaId) return;
+  // Only report on the domain the Analytics ID belongs to, so copies of this site never send visits to it.
+  if (CONFIG.gaHost && location.hostname !== CONFIG.gaHost) return;
   const s = document.createElement('script');
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + CONFIG.gaId;
   s.async = true;

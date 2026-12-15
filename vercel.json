@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/how-it-works", "destination": "/web/how-it-works.html" },
+    { "source": "/make-your-own", "destination": "/web/make-your-own.html" },
     { "source": "/(.*)", "destination": "/web/$1" }
   ],
   "headers": [
