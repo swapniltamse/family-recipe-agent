@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How it works: Mhaddolkar Sisters Recipes</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .colophon { padding-top: 24px; }
+    .colophon h2 { font-size: 1.5rem; margin: 40px 0 8px; }
+    .colophon p, .colophon li { color: var(--ink-soft); max-width: 62ch; margin-bottom: 12px; }
+    .colophon ul { padding-left: 20px; }
+    .colophon code { font-size: 0.9375em; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+  </style>
+</head>
+<body>
+  <main id="app" class="colophon">
+    <a class="back-btn" href="/"><span aria-hidden="true">←</span> Back to the kitchens</a>
+    <h1 class="family-title">How it works</h1>
+    <p class="lede">The engineering and design notes behind the family recipe site.</p>
+
+    <h2>The idea</h2>
+    <p>Home cooks who never measured anything carry recipes in their hands, not on paper. Generic recipe search returns the restaurant version. This site starts from the cook instead: each of five kitchens has a profile the family wrote, and every answer is shaped by it.</p>
+
+    <h2>The cook profiles do the real work</h2>
+    <p>One YAML file describes each cook: her specialties, her style, the tips she repeats, the things she never does, her substitutions, and a list of mistakes AI models usually make about her food. A Python script turns that file into the browser data and into Claude Code skills.</p>
+    <p>The "corrections" list matters most. Models tend to add tomato and garam masala to coastal fish curry, green chillies to thalipeeth, and powdered sugar to chirote. Naming those errors in the prompt removes most of them.</p>
+
+    <h2>Architecture</h2>
+    <ul>
+      <li>A static page (HTML, CSS and plain JavaScript, no framework) builds the prompt for the chosen kitchen.</li>
+      <li>A Vercel Edge Function at <code>/api/messages</code> holds the API key, accepts only this site's kitchen prompts, caps input size and output length, chooses the model on the server, and forwards the request to Claude Haiku.</li>
+      <li>Answers come back as Markdown and are sanitised with DOMPurify before they reach the page.</li>
+      <li>Saved recipes and the daily count live in the browser's local storage. There are no accounts and no database.</li>
+    </ul>
+
+    <h2>Trade-offs</h2>
+    <ul>
+      <li>No streaming. A full answer takes a few seconds, and a skeleton plus rotating Marathi loading lines cover the wait. Streaming would feel faster but adds failure modes on the Edge runtime.</li>
+      <li>The 25-a-day limit is counted on the device, so it is a courtesy limit, not a security control. The hard stop is a monthly spend cap on the API account.</li>
+      <li>A cheap, fast model was chosen over a larger one. Recipes are short and the profile constrains them heavily, so a bigger model adds cost without a clear gain.</li>
+    </ul>
+
+    <h2>Design</h2>
+    <p>The anchor is a Marathi kitchen notebook: cream paper with a faint grain, terracotta ink, one turmeric accent. Playfair Display sets the headings and the italic story line; Mukta sets the body and also covers Devanagari. Kitchens are ruled rows rather than cards so the page reads like a list in a notebook. Motion is limited to short rises on entry, and it switches off for anyone who asks their device for reduced motion.</p>
+
+    <h2>Build one for your family</h2>
+    <p>The code is open source with a setup guide: <a href="https://github.com/swapniltamse/family-recipe-agent#setup">github.com/swapniltamse/family-recipe-agent</a>.</p>
+  </main>
+  <footer class="site-footer">
+    <p>Made with love by <a href="https://www.linkedin.com/in/swapniltamse" target="_blank" rel="noopener">Swapnil Tamse</a> for his mom and her sisters.</p>
+  </footer>
+</body>
+</html>

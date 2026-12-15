@@ -75,13 +75,7 @@ Then open [http://localhost:8787](http://localhost:8787).
 
 **6. Optional: override the model**
 
-Copy `web/config.example.js` to `web/config.js` (gitignored). Edit it to change the model:
-
-```js
-const CONFIG = {
-  model: 'claude-sonnet-4-6',  // richer recipes, higher cost
-};
-```
+The server picks the model, so the browser cannot change it. Set the `ANTHROPIC_MODEL` environment variable (locally, or in Vercel → Settings → Environment Variables) to use a different Claude model. It defaults to Claude Haiku 4.5.
 
 ---
 
@@ -102,14 +96,16 @@ Your family URL is live. Share it with family members. No installs, no accounts.
 
 Each recipe request costs roughly **$0.002–0.003** using Claude Haiku (the default model). That is about $0.05 per user if they use all 25 recipes in a day.
 
-The demo at [familyrecipe.swapniltamse.com](https://familyrecipe.swapniltamse.com) is limited to **25 recipes per day** per visitor to keep it free for everyone.
+The demo at [familyrecipe.swapniltamse.com](https://familyrecipe.swapniltamse.com) is limited to **25 recipes per day** on each device to keep it free for everyone.
 <img width="370" height="345" alt="bai2" src="https://github.com/user-attachments/assets/bd247aaf-4a61-48dd-88cb-4bb7a6ee86c5" />
 
 When you build your own version, you control the limit. Set it in `web/app.js`:
 
 ```js
-const SESSION_LIMIT = 25; // change to whatever suits your family
+const DAILY_LIMIT = 25; // change to whatever suits your family
 ```
+
+This count lives in the browser, so treat it as a courtesy limit. The server (`api/_validate.js`) only accepts this app's kitchen prompts and caps input and output size; the spend cap below is the real backstop.
 
 To protect against runaway costs, set a monthly spend cap in [Anthropic Console](https://console.anthropic.com) under Billing. A cap of $10–20/month is plenty for a family app.
 
