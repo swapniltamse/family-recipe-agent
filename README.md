@@ -22,21 +22,25 @@ The browser never sends a system prompt. The function looks up the kitchen in `a
 
 ---
 
+## Make your own version
+
+A step-by-step guide lives at **[familyrecipe.swapniltamse.com/make-your-own](https://familyrecipe.swapniltamse.com/make-your-own)**. The short version is below.
+
+Your copy runs on your own free Vercel account and your own Claude API key, so it costs the original site nothing, and your family's details stay in your own private repository.
+
 ## What you need
 
-- Python 3.7+
-- A Claude API key. Get one at [console.anthropic.com](https://console.anthropic.com) (pay per use, a recipe costs ~$0.001)
-- A browser
+- A GitHub account, plus Git, Python 3.7+ and Node.js
+- A free [Vercel](https://vercel.com) account
+- A Claude API key from the [Claude Console](https://console.anthropic.com). Pay per use: one recipe measured 548 input and 469 output tokens, about $0.003 on Claude Haiku 4.5 (December 2026)
 
 ---
 
 ## Setup
 
-**1. Clone the repo**
-```bash
-git clone https://github.com/swapniltamse/family-recipe-agent.git
-cd family-recipe-agent
-```
+**1. Make a private copy**
+
+Click **Use this template → Create a new repository** on GitHub, choose **Private**, then clone your new repository. A private copy keeps your family's names and stories out of public view (a fork of a public repository cannot be private).
 
 **2. Install PyYAML**
 ```bash
@@ -55,6 +59,10 @@ Optional but high-impact fields:
 - `avoid` — things they never do that generic recipes often suggest
 - `substitutions` — how they handle missing ingredients
 - `corrections` — what AI commonly gets wrong about their cooking (injected as explicit instructions into the system prompt)
+
+`family-profile.yaml` is listed in `.gitignore` so the original family's file never lands in this public repository. In your private copy, delete that line so your profile is saved with the code.
+
+**Make the page yours:** search `web/index.html` for `MAKE IT YOURS` and change each marked line (title, share tags, story line, footer, analytics). Replace `web/og.png` or remove its tags, and rewrite or delete `web/llms.txt` and `web/how-it-works.html`. Shared links and the share text adapt to your domain and your cooks on their own.
 
 **4. Generate the web config**
 ```bash
@@ -91,6 +99,8 @@ Vercel runs the `/api/messages` proxy automatically. No server setup needed.
 4. Deploy
 
 Your family URL is live. Share it with family members. No installs, no accounts.
+
+The Vercel Hobby plan is free; when a site passes its monthly allowance, Vercel pauses it instead of billing ([Hobby plan](https://vercel.com/docs/plans/hobby)). Set a monthly spend limit in the Claude Console too, so a widely shared link can never run up your API bill.
 
 ---
 

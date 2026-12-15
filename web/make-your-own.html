@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make your own family recipe site</title>
+  <meta name="description" content="Step-by-step guide to running your own copy of the family recipe site, on your own free hosting and your own Claude API key, with your family's details kept private.">
+  <link rel="canonical" href="https://familyrecipe.swapniltamse.com/make-your-own">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Make your own family recipe site">
+  <meta property="og:description" content="Run your own copy on your own free hosting and your own Claude API key. Your family's details stay private.">
+  <meta property="og:image" content="https://familyrecipe.swapniltamse.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    .guide { padding-top: 16px; }
+    .guide h2 { font-size: 1.5rem; margin: 40px 0 8px; }
+    .guide p { color: var(--ink-soft); max-width: 62ch; margin-bottom: 12px; }
+    .meta-line { font-size: 0.9375rem; color: var(--ink-faint); margin: -8px 0 24px; }
+    .quick { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 20px; box-shadow: var(--shadow); }
+    .quick h2 { margin-top: 0; font-size: 1.25rem; }
+    .quick ul { padding-left: 20px; color: var(--ink); }
+    .quick li { margin: 6px 0; }
+    .steps-list { counter-reset: s; list-style: none; padding: 0; }
+    .steps-list li {
+      counter-increment: s; position: relative;
+      padding: 10px 0 10px 44px; border-bottom: 1px solid var(--rule); max-width: 62ch;
+    }
+    .steps-list li::before {
+      content: counter(s); position: absolute; left: 0; top: 10px;
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--turmeric); color: #2C1810; font-weight: 700; font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .steps-list .why { display: block; color: var(--ink-faint); font-size: 0.9375rem; margin-top: 2px; }
+    .guide code { font-size: 0.9em; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+    .guide pre { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; overflow-x: auto; margin: 8px 0; font-size: 0.9375rem; }
+    .guide pre code { border: 0; padding: 0; background: none; }
+    .needs { padding-left: 20px; max-width: 62ch; }
+    .needs li { margin: 6px 0; color: var(--ink-soft); }
+    .cost-table { border-collapse: collapse; width: 100%; max-width: 640px; margin: 8px 0 16px; font-size: 0.9375rem; }
+    .cost-table th, .cost-table td { text-align: left; vertical-align: top; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--rule); }
+    .cost-table th { font-weight: 600; color: var(--ink); width: 34%; }
+    .cost-table td { color: var(--ink-soft); }
+    .guide details { border-top: 1px solid var(--rule); padding: 12px 0; max-width: 62ch; }
+    .guide details summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+    .guide details[open] summary { margin-bottom: 8px; }
+    .guide details ul { padding-left: 20px; color: var(--ink-soft); }
+    .guide details li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="/"><span aria-hidden="true">←</span> Back to the kitchens</a>
+  </header>
+
+  <main id="app" class="guide">
+    <h1 class="family-title">Make your own family recipe site</h1>
+    <p class="meta-line">About a 4 minute read. For people who already use GitHub.</p>
+
+    <section class="quick" aria-labelledby="quick-title">
+      <h2 id="quick-title">The quick version</h2>
+      <ul>
+        <li>Copy the code into your own private GitHub repository.</li>
+        <li>Describe your family's cooks in one file, then run one script.</li>
+        <li>Put it online with a free Vercel account and your own Claude API key.</li>
+        <li>You pay only for the recipes your family asks for: well under one US cent each.</li>
+      </ul>
+    </section>
+
+    <h2>Who pays for what</h2>
+    <p>Your copy is fully yours. It does not run on this site and costs this site nothing.</p>
+    <table class="cost-table">
+      <tbody>
+        <tr><th scope="row">Hosting</th><td>Your own Vercel account. The Hobby plan is free; if a site goes past its monthly allowance, Vercel pauses it rather than charging you (<a href="https://vercel.com/docs/plans/hobby" target="_blank" rel="noopener">Vercel Hobby plan</a>).</td></tr>
+        <tr><th scope="row">Recipes</th><td>Your own Claude API key, paid per use. One recipe on this site measured 548 input and 469 output tokens, about US$0.003 on Claude Haiku 4.5 (December 2026). Ten dollars covers a few thousand recipes.</td></tr>
+        <tr><th scope="row">Your family's details</th><td>Your own private GitHub repository. Recipe questions go only to Anthropic's API, under your key.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What you need</h2>
+    <ul class="needs">
+      <li>A GitHub account, plus Git, Python 3 and Node.js on your computer.</li>
+      <li>A Vercel account (free). You can sign up with GitHub.</li>
+      <li>A Claude API account with a little credit, from the Claude Console.</li>
+    </ul>
+
+    <h2>Part 1. Make your private copy</h2>
+    <ol class="steps-list">
+      <li>Open <a href="https://github.com/swapniltamse/family-recipe-agent" target="_blank" rel="noopener">github.com/swapniltamse/family-recipe-agent</a>.</li>
+      <li>Click <b>Use this template</b>, then <b>Create a new repository</b>.</li>
+      <li>Type a name for your repository, for example <code>our-family-recipes</code>.</li>
+      <li>Select <b>Private</b>.<span class="why">Your family's names and stories will live in this repository.</span></li>
+      <li>Click <b>Create repository</b>.</li>
+      <li>Clone your repository to your computer.</li>
+    </ol>
+
+    <h2>Part 2. Describe your family</h2>
+    <ol class="steps-list">
+      <li>Copy <code>family-profile.example.yaml</code> to a new file named <code>family-profile.yaml</code>.</li>
+      <li>Open <code>family-profile.yaml</code> and set <code>family_name</code> and <code>cuisines</code>.</li>
+      <li>Replace the example cooks with your own cooks, one block per cook.</li>
+      <li>Give each cook a short <code>skill_id</code> in lowercase with dashes, for example <code>pune-kaku</code>.</li>
+      <li>Fill in <code>corrections</code> for each cook.<span class="why">This list of what AI usually gets wrong about her food improves the recipes more than any other field.</span></li>
+      <li>Delete the line <code>family-profile.yaml</code> from <code>.gitignore</code>.<span class="why">Your repository is private, so this keeps your profile saved with the code.</span></li>
+      <li>Run the setup script:
+        <pre><code>pip install pyyaml
+python setup.py</code></pre>
+      </li>
+      <li>Check that the script printed <code>Generated web/family-data.js</code> and <code>Generated api/_family-data.js</code>.</li>
+    </ol>
+
+    <h2>Part 3. Make the page yours</h2>
+    <ol class="steps-list">
+      <li>Open <code>web/index.html</code> and search for <code>MAKE IT YOURS</code>.</li>
+      <li>Change each marked line: the page title and share tags, your story line and the footer.</li>
+      <li>Delete the two Google Analytics lines, or put in your own ID and domain.</li>
+      <li>Replace <code>web/og.png</code> with your own 1200 by 630 image, or delete the <code>og:image</code> and <code>twitter:image</code> lines.</li>
+      <li>Delete <code>web/llms.txt</code> and <code>web/how-it-works.html</code>, or rewrite them for your family.</li>
+      <li>Run the tests:
+        <pre><code>npm test</code></pre>
+      </li>
+      <li>Commit your changes and push them to GitHub.</li>
+    </ol>
+
+    <h2>Part 4. Get a Claude API key</h2>
+    <ol class="steps-list">
+      <li>Sign in to the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Claude Console</a>.</li>
+      <li>Add a small amount of credit under <b>Billing</b>.</li>
+      <li>Set a monthly spend limit, for example US$10.<span class="why">The limit is your safety net. When it is reached, the site shows a friendly limit message instead of costing more.</span></li>
+      <li>Create an API key and copy it.<span class="why">Keep it secret. Never paste it into a file in your repository.</span></li>
+    </ol>
+
+    <h2>Part 5. Put it online</h2>
+    <ol class="steps-list">
+      <li>Sign in to <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a> with your GitHub account.</li>
+      <li>Click <b>Add New</b>, then <b>Project</b>.</li>
+      <li>Import your private repository.</li>
+      <li>Open <b>Environment Variables</b> and add <code>ANTHROPIC_API_KEY</code> with your key as the value.</li>
+      <li>Click <b>Deploy</b>.</li>
+      <li>Open the address Vercel gives you and ask one kitchen for one recipe.</li>
+      <li>Send the address to your family.</li>
+    </ol>
+    <p>Every push to your repository now updates the site. Run <code>python setup.py</code> again whenever you change your profile, then push.</p>
+
+    <h2>Optional changes</h2>
+    <details>
+      <summary>Use your own domain</summary>
+      <ul>
+        <li>In your Vercel project, open <b>Settings</b>, then <b>Domains</b>, and add your domain.</li>
+        <li>Follow the DNS record Vercel shows you at your domain provider.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Only allow requests from your own site</summary>
+      <ul>
+        <li>Add the environment variable <code>ALLOWED_ORIGINS</code> with your site address, for example <code>https://recipes.example.com</code>.</li>
+        <li>Redeploy. Requests from other websites are then refused.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Change the daily limit or the model</summary>
+      <ul>
+        <li>Change <code>DAILY_LIMIT</code> near the top of <code>web/app.js</code>. It counts recipes per device per day.</li>
+        <li>Add the environment variable <code>ANTHROPIC_MODEL</code> to use a different Claude model. A larger model writes richer recipes and costs more per recipe.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Try it on your computer first</summary>
+      <ul>
+        <li>Set <code>ANTHROPIC_API_KEY</code> in your terminal, then run <code>npx vercel dev</code>.</li>
+        <li>Open the local address it prints.</li>
+      </ul>
+    </details>
+
+    <h2>Good to know</h2>
+    <p>Anyone who has your site's address can use it, so share the address only with family. Your spend limit caps the cost even if the address travels further.</p>
+    <p>This is a free personal project, offered as is. The full technical notes are in the <a href="https://github.com/swapniltamse/family-recipe-agent#readme" target="_blank" rel="noopener">README on GitHub</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with love by <a href="https://www.linkedin.com/in/swapniltamse" target="_blank" rel="noopener">Swapnil Tamse</a> for his mom and her sisters.</p>
+  </footer>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

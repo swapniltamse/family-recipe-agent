@@ -3,7 +3,8 @@
 > A small web app that rebuilds family recipes from memory. You pick one of five home cooks (a mother and her four sisters, Maharashtrian and Karwarian cooking), describe a dish you remember, and an AI model returns a recipe in her style, guided by notes the family wrote about what each cook always and never does.
 
 - Site: https://familyrecipe.swapniltamse.com/
-- Source code (open source, setup guide for your own family): https://github.com/swapniltamse/family-recipe-agent
+- Make your own copy (step-by-step guide, your own hosting and API key): https://familyrecipe.swapniltamse.com/make-your-own
+- Source code (open source): https://github.com/swapniltamse/family-recipe-agent
 - Made by Swapnil Tamse: https://www.linkedin.com/in/swapniltamse
 
 ## Kitchens
