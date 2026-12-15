@@ -125,6 +125,36 @@ function showScreen(id, focusId) {
   if (focusId) $(focusId).focus({ preventScroll: true });
 }
 
+/* ── Kitchen colours and portraits ── */
+// One colour per kitchen, in profile order: turmeric, terracotta, kokum, curry leaf, coconut husk.
+const KITCHEN_COLORS = ['#C2410C', '#B7791F', '#8E3B5E', '#4D7C3A', '#8A5A2B'];
+
+function kitchenColor(member) {
+  const i = FAMILY_DATA.members.indexOf(member);
+  return KITCHEN_COLORS[Math.max(0, i) % KITCHEN_COLORS.length];
+}
+
+// A portrait image when CONFIG.portraits names one, otherwise the first letter of the name.
+function fillPortrait(el, member) {
+  el.textContent = '';
+  el.style.setProperty('--k', kitchenColor(member));
+  const showInitial = () => { el.textContent = member.name.charAt(0); el.classList.add('mono'); };
+  const src = window.CONFIG && CONFIG.portraits && CONFIG.portraits[member.skill_id];
+  if (!src) return showInitial();
+  el.classList.remove('mono');
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.decoding = 'async';
+  img.addEventListener('error', () => { img.remove(); showInitial(); });
+  el.appendChild(img);
+}
+
+function firstSentence(text) {
+  const m = (text || '').match(/^.*?[.!?](\s|$)/);
+  return (m ? m[0] : text || '').trim();
+}
+
 /* ── Kitchen picker ── */
 function renderKitchens() {
   const list = $('member-cards');
@@ -135,6 +165,12 @@ function renderKitchens() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'kitchen';
+    btn.style.setProperty('--k', kitchenColor(member));
+
+    const pic = document.createElement('span');
+    pic.className = 'portrait kitchen-pic';
+    pic.setAttribute('aria-hidden', 'true');
+    fillPortrait(pic, member);
 
     const name = document.createElement('span');
     name.className = 'kitchen-name';
@@ -145,24 +181,81 @@ function renderKitchens() {
     const dishes = properNouns((member.specialties || []).slice(0, 3).join(', '));
     meta.textContent = [member.location, dishes && 'Known for ' + dishes].filter(Boolean).join(' · ');
 
+    const line = document.createElement('span');
+    line.className = 'kitchen-line';
+    line.textContent = properNouns(firstSentence(member.story));
+
     const arrow = document.createElement('span');
     arrow.className = 'kitchen-arrow';
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '→';
 
-    btn.append(name, meta, arrow);
+    btn.append(pic, name, meta);
+    if (line.textContent) btn.append(line);
+    btn.append(arrow);
     btn.addEventListener('click', () => selectMember(member));
     li.appendChild(btn);
     list.appendChild(li);
   });
 }
 
+// One tap per cook: opens her kitchen with her signature dish already written in.
+function renderStarters() {
+  const wrap = $('starters');
+  wrap.textContent = '';
+  FAMILY_DATA.members.filter(m => m.signature_dish).forEach(member => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'starter';
+    b.style.setProperty('--k', kitchenColor(member));
+    const pic = document.createElement('span');
+    pic.className = 'portrait xs';
+    pic.setAttribute('aria-hidden', 'true');
+    fillPortrait(pic, member);
+    const label = document.createElement('span');
+    label.textContent = member.name + "'s " + properNouns(member.signature_dish.toLowerCase());
+    b.append(pic, label);
+    b.addEventListener('click', () => {
+      selectMember(member);
+      useChip(member.signature_dish, false);
+      track('starter_used', { member: member.skill_id });
+    });
+    wrap.appendChild(b);
+  });
+  wrap.parentElement.hidden = !wrap.children.length;
+}
+
+function renderRules(member) {
+  const tips = (member.tips || []).map(properNouns);
+  const box = $('member-rules');
+  box.hidden = !tips.length;
+  if (!tips.length) return;
+  const first = member.name.toLowerCase() === 'mom' ? 'Mom' : member.name;
+  $('rules-title').textContent = first + "'s kitchen rules";
+  const fill = (ul, items) => {
+    ul.textContent = '';
+    items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  };
+  fill($('rules-list'), tips.slice(0, 2));
+  const more = $('rules-more');
+  const rest = tips.slice(2);
+  more.hidden = !rest.length;
+  more.open = false;
+  more.querySelector('summary').textContent = rest.length === 1 ? 'One more rule' : rest.length + ' more rules';
+  fill(more.querySelector('ul'), rest);
+}
+
 function selectMember(member) {
   state.member = member;
   state.history = [];
   state.chipText = '';
+  $('screen-input').style.setProperty('--k', kitchenColor(member));
+  fillPortrait($('member-portrait'), member);
   $('member-heading').textContent = member.name + "'s kitchen";
-  $('member-story').textContent = member.story || member.style || '';
+  $('member-place').textContent = member.location || '';
+  $('member-place').hidden = !member.location;
+  $('member-story').textContent = properNouns(member.story || member.style || '');
+  renderRules(member);
   $('memory-input').value = '';
   $('people-count').value = '';
   $('occasion').value = '';
@@ -190,7 +283,7 @@ function renderChips(member) {
   wrap.parentElement.hidden = dishes.length === 0;
 }
 
-function useChip(dish) {
+function useChip(dish, focus = true) {
   const box = $('memory-input');
   const text = sentenceCase(dish) + ', the way ' + state.member.name + ' makes it. ';
   // Replace the box only if it is empty or still holds the last chip's text; never wipe what someone typed.
@@ -201,8 +294,11 @@ function useChip(dish) {
   }
   state.chipText = box.value;
   $('memory-error').hidden = true;
-  box.focus();
-  box.setSelectionRange(box.value.length, box.value.length);
+  // A starter tap should not pop the phone keyboard open; the words are ready to send as they are.
+  if (focus) {
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }
 }
 
 /* ── API ── */
@@ -288,6 +384,12 @@ function showResultError(kind, err) {
   $('status').textContent = title.textContent;
 }
 
+function setResultHeader(member) {
+  $('result-member-name').textContent = 'From ' + member.name + "'s kitchen";
+  $('screen-result').style.setProperty('--k', kitchenColor(member));
+  fillPortrait($('result-portrait'), member);
+}
+
 /* ── Get recipe ── */
 async function getRecipe() {
   const memory = $('memory-input').value.trim();
@@ -306,7 +408,7 @@ async function getRecipe() {
   state.lastRequest = { kind: 'recipe', text: userMessage };
   state.recipeText = '';
   state.savedId = null;
-  $('result-member-name').textContent = state.member.name + "'s kitchen";
+  setResultHeader(state.member);
   resetResult();
   showScreen('result', 'result-member-name');
 
@@ -506,7 +608,7 @@ function openSaved(id) {
   state.recipeText = entry.text;
   state.savedId = entry.id;
   state.history = [{ role: 'user', content: 'Saved recipe' }, { role: 'assistant', content: entry.text }];
-  $('result-member-name').textContent = entry.member + "'s kitchen";
+  setResultHeader(state.member);
   resetResult();
   renderMarkdown($('recipe-content'), entry.text);
   $('recipe-content').hidden = false;
@@ -578,6 +680,21 @@ function toggleTheme() {
   syncThemeButton();
 }
 
+/* ── Text size (for older eyes; saved on this device) ── */
+function syncTextButton() {
+  const large = document.documentElement.getAttribute('data-text') === 'large';
+  const btn = $('text-toggle');
+  btn.textContent = large ? 'Normal text' : 'Larger text';
+  btn.setAttribute('aria-pressed', String(large));
+}
+function toggleTextSize() {
+  const large = document.documentElement.getAttribute('data-text') === 'large';
+  if (large) document.documentElement.removeAttribute('data-text');
+  else document.documentElement.setAttribute('data-text', 'large');
+  try { localStorage.setItem('textSize', large ? 'normal' : 'large'); } catch {}
+  syncTextButton();
+}
+
 /* ── Analytics ── */
 function initAnalytics() {
   if (!window.CONFIG || !CONFIG.gaId) return;
@@ -599,12 +716,15 @@ function track(name, params) {
 document.addEventListener('DOMContentLoaded', () => {
   $('family-name').textContent = FAMILY_DATA.familyName;
   renderKitchens();
+  renderStarters();
   updateCreditsBadge();
   updateCookbookNav();
   syncThemeButton();
+  syncTextButton();
   initAnalytics();
 
   $('theme-toggle').addEventListener('click', toggleTheme);
+  $('text-toggle').addEventListener('click', toggleTextSize);
   $('share-app-btn').addEventListener('click', shareApp);
   $('cookbook-btn').addEventListener('click', () => { renderCookbook(); showScreen('cookbook', 'cookbook-title'); });
   $('back-to-picker').addEventListener('click', () => showScreen('picker'));

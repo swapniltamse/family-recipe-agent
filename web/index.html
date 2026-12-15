@@ -41,6 +41,9 @@
         if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        if (localStorage.getItem('textSize') === 'large') {
+          document.documentElement.setAttribute('data-text', 'large');
+        }
       } catch (_) {}
     })();
   </script>
@@ -49,7 +52,10 @@
   <a class="skip-link" href="#app">Skip to the kitchens</a>
 
   <header class="topbar">
-    <button id="theme-toggle" class="pill" type="button" aria-pressed="false">Dark mode</button>
+    <div class="topbar-controls">
+      <button id="text-toggle" class="pill" type="button" aria-pressed="false">Larger text</button>
+      <button id="theme-toggle" class="pill" type="button" aria-pressed="false">Dark mode</button>
+    </div>
     <span id="credits-badge" class="pill pill-static" title="This free demo allows 25 recipes per day on each device."></span>
   </header>
 
@@ -61,13 +67,27 @@
       <h1 id="family-name" class="family-title">Mhaddolkar Sisters Recipes</h1>
       <p class="lede">My mom has cooked for 40 years without writing a single recipe down. This is an attempt to preserve what she and her sisters carry in their hands.</p>
 
+      <!-- MAKE IT YOURS: replace this picture of the family with your own, or delete the figure. -->
+      <figure class="family-photo">
+        <img src="portraits/sisters.webp" width="1200" height="675" alt="An illustration of Mom and her four sisters sitting together at home in bright saris, with plates of sweets on the table in front of them." fetchpriority="high">
+        <figcaption>Left to right: Shymal, Baby and Thane Maushi, Mom, and Goregaon Maushi.</figcaption>
+      </figure>
+
       <ol class="steps" aria-label="How it works">
         <li><span class="step-num">1</span>Pick a kitchen</li>
         <li><span class="step-num">2</span>Describe a dish you remember</li>
         <li><span class="step-num">3</span>Get the recipe back</li>
       </ol>
 
+      <div class="starters-block">
+        <h2 class="section-title" id="starters-title">Not sure where to start?</h2>
+        <p class="section-help">Tap a dish. You can change the words before you send.</p>
+        <div id="starters" class="starters" role="group" aria-labelledby="starters-title"></div>
+      </div>
+
       <h2 class="section-title">Whose kitchen?</h2>
+      <!-- MAKE IT YOURS: explain your own family words here, or delete this line. -->
+      <p class="section-help">Maushi is Marathi for your mother's sister.</p>
       <ul id="member-cards" class="kitchens"></ul>
 
       <button id="cookbook-btn" class="text-btn cookbook-nav" type="button" hidden>
@@ -90,8 +110,23 @@
     <!-- Screen 2: Memory input -->
     <section id="screen-input" class="screen" aria-labelledby="member-heading">
       <button class="back-btn" id="back-to-picker" type="button"><span aria-hidden="true">←</span> All kitchens</button>
-      <h2 id="member-heading" class="kitchen-title" tabindex="-1"></h2>
+      <div class="kitchen-head">
+        <span id="member-portrait" class="portrait lg" aria-hidden="true"></span>
+        <div>
+          <h2 id="member-heading" class="kitchen-title" tabindex="-1"></h2>
+          <p id="member-place" class="kitchen-place"></p>
+        </div>
+      </div>
       <p id="member-story" class="member-story"></p>
+
+      <section id="member-rules" class="rules" aria-labelledby="rules-title">
+        <h3 id="rules-title" class="rules-title"></h3>
+        <ul id="rules-list" class="rules-list"></ul>
+        <details id="rules-more" class="rules-more">
+          <summary></summary>
+          <ul class="rules-list"></ul>
+        </details>
+      </section>
 
       <div class="chip-block">
         <p class="field-label" id="chips-label">Start from one of her dishes</p>
@@ -100,6 +135,7 @@
 
       <form id="memory-form" class="input-form" novalidate>
         <label class="field-label" for="memory-input">What do you remember about the dish?</label>
+        <p class="field-help" id="memory-help">Half-remembered is fine. A taste, a smell, a festival, who sat at the table.</p>
         <textarea
           id="memory-input"
           rows="5"
@@ -137,7 +173,10 @@
     <!-- Screen 3: Recipe result -->
     <section id="screen-result" class="screen" aria-labelledby="result-member-name">
       <button class="back-btn" id="back-to-input" type="button"><span aria-hidden="true">←</span> Change the description</button>
-      <h2 id="result-member-name" class="kitchen-title" tabindex="-1"></h2>
+      <div class="kitchen-head">
+        <span id="result-portrait" class="portrait" aria-hidden="true"></span>
+        <h2 id="result-member-name" class="kitchen-title" tabindex="-1"></h2>
+      </div>
 
       <div id="loading" class="loading" hidden aria-hidden="true">
         <p id="loading-msg" class="loading-msg"></p>
@@ -200,9 +239,18 @@
   <script>
     // MAKE IT YOURS: Google Analytics is optional. Put your own ID and domain here, or delete both lines.
     // Analytics only runs when the page is served from gaHost, so copies never report to this ID.
+    // MAKE IT YOURS: portraits are optional. Map a cook's skill_id to an image in web/portraits/
+    // (square, about 400 px). Cooks without one show the first letter of their name.
     window.CONFIG = {
       gaId: 'G-JQ46N8MWVB',
       gaHost: 'familyrecipe.swapniltamse.com',
+      portraits: {
+        'mom': 'portraits/mom.webp',
+        'thane-maushi': 'portraits/thane-maushi.webp',
+        'shymal-maushi': 'portraits/shymal-maushi.webp',
+        'goregaon-maushi': 'portraits/goregaon-maushi.webp',
+        'baby-maushi': 'portraits/baby-maushi.webp',
+      },
     };
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}

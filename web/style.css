@@ -50,6 +50,8 @@
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* "Larger text" button: every size on the page is in rem, so this one line scales all of it. */
+html[data-text="large"] { font-size: 118.75%; }
 
 body {
   background: var(--bg);
@@ -97,9 +99,10 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .topbar {
   position: relative; z-index: 1;
   max-width: 640px; margin: 0 auto;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   padding: calc(12px + env(safe-area-inset-top)) 0 0;
 }
+.topbar-controls { display: flex; gap: 8px; }
 
 .pill {
   font: inherit; font-size: 0.875rem; line-height: 1;
@@ -162,39 +165,87 @@ button.pill:active { transform: scale(0.97); }
   font-variant-numeric: tabular-nums;
 }
 
-.section-title { font-size: 1.5rem; margin-bottom: 8px; }
+.section-title { font-size: 1.5rem; margin-bottom: 4px; }
+.section-help { color: var(--ink-soft); font-size: 0.9375rem; margin-bottom: 16px; text-wrap: balance; }
 
-/* Kitchens: a ruled list, not a card grid. */
-.kitchens { list-style: none; border-top: 1px solid var(--rule); }
+/* The family, together. The illustration is the warmest thing on the page, so it sits near the top. */
+.family-photo { margin: 0 0 24px; }
+.family-photo img {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--turmeric) 12%, var(--surface));
+}
+.family-photo figcaption { font-size: 0.875rem; color: var(--ink-faint); margin-top: 8px; text-wrap: balance; }
+
+/* Portraits: an illustration when one exists, otherwise her initial in her kitchen colour. */
+.portrait {
+  --k: var(--accent);
+  flex: none;
+  display: inline-grid; place-items: center;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--k) 16%, var(--surface));
+  color: color-mix(in srgb, var(--k) 70%, var(--ink));
+  font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px color-mix(in srgb, var(--k) 55%, transparent);
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait.lg { width: 88px; height: 88px; font-size: 2.5rem; }
+.portrait.xs { width: 28px; height: 28px; font-size: 0.875rem; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--k) 55%, transparent); }
+
+/* One-tap starters. */
+.starters-block { margin-bottom: 32px; }
+.starters { display: flex; flex-wrap: wrap; gap: 8px; }
+.starter {
+  --k: var(--accent);
+  font: inherit; font-size: 0.9375rem; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 6px 16px 6px 8px;
+  background: color-mix(in srgb, var(--k) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--k) 30%, var(--rule));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 120ms, background-color 120ms, transform 120ms var(--ease-in);
+}
+.starter:active { transform: scale(0.97); background: color-mix(in srgb, var(--k) 16%, var(--surface)); }
+
+/* Kitchens: one card per cook, each tinted with her own colour. */
+.kitchens { list-style: none; display: grid; gap: 12px; }
 .kitchens li {
-  border-bottom: 1px solid var(--rule);
   animation: row-in 360ms var(--ease-in) both;
   animation-delay: calc(var(--i, 0) * 50ms);
 }
 @keyframes row-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 .kitchen {
+  --k: var(--accent);
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: "name arrow" "meta arrow";
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "pic name arrow" "pic meta arrow" "pic line arrow";
   align-items: center;
   column-gap: 16px;
   text-align: left;
-  background: none; border: 0; color: inherit; font: inherit;
-  padding: 16px 4px;
-  min-height: 72px;
+  color: inherit; font: inherit;
+  background: color-mix(in srgb, var(--k) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--k) 20%, var(--rule));
+  border-radius: var(--r);
+  padding: 16px;
+  min-height: 104px;
   cursor: pointer;
-  border-radius: var(--r-sm);
-  transition: background-color 150ms;
+  transition: background-color 150ms, border-color 150ms, transform 120ms var(--ease-in);
 }
+.kitchen-pic { grid-area: pic; margin: 4px 0; }
 .kitchen-name { grid-area: name; font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
-.kitchen-meta { grid-area: meta; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.4; margin-top: 4px; }
+.kitchen-meta { grid-area: meta; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.4; margin-top: 2px; }
+.kitchen-line { grid-area: line; font-family: var(--font-display); font-style: italic; font-size: 0.9375rem; color: var(--ink-faint); line-height: 1.4; margin-top: 4px; }
 .kitchen-arrow {
   grid-area: arrow; font-size: 1.25rem; color: var(--accent);
   transition: transform 150ms var(--ease-move);
 }
-.kitchen:active { background: color-mix(in srgb, var(--turmeric) 14%, transparent); }
+.kitchen:active { transform: scale(0.99); background: color-mix(in srgb, var(--k) 12%, var(--surface)); }
 .kitchen:active .kitchen-arrow { transform: translateX(4px); }
 
 .cookbook-nav { margin-top: 24px; }
@@ -226,10 +277,43 @@ button.pill:active { transform: scale(0.97); }
 .back-btn:active span { transform: translateX(-3px); }
 .back-btn span { display: inline-block; transition: transform 150ms var(--ease-move); }
 
+.kitchen-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.kitchen-head .kitchen-title { margin-bottom: 0; }
 .kitchen-title { font-size: clamp(1.75rem, 7vw, 2.25rem); color: var(--accent); margin-bottom: 8px; }
 .kitchen-title:focus { outline: none; }
+.kitchen-place { color: var(--ink-soft); font-size: 0.9375rem; margin-top: 2px; }
 
-.member-story { color: var(--ink-soft); font-size: 0.9375rem; margin-bottom: 24px; max-width: 60ch; }
+.member-story {
+  font-family: var(--font-display); font-style: italic;
+  color: var(--ink-soft); font-size: 1.0625rem; line-height: 1.55;
+  margin-bottom: 24px; max-width: 60ch;
+}
+
+/* Her kitchen rules, from the tips in the profile: two shown, the rest one tap away. */
+.rules {
+  background: color-mix(in srgb, var(--k, var(--turmeric)) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--k, var(--turmeric)) 22%, var(--rule));
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+}
+.rules-title { font-size: 1.125rem; margin-bottom: 8px; color: var(--ink); }
+.rules-list { list-style: none; display: grid; gap: 8px; }
+.rules-list li { position: relative; padding-left: 20px; font-size: 0.9375rem; color: var(--ink); }
+.rules-list li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: color-mix(in srgb, var(--k, var(--turmeric)) 75%, var(--surface));
+}
+.rules-more summary {
+  cursor: pointer; color: var(--accent); font-size: 0.9375rem;
+  margin-top: 8px; min-height: 40px; display: inline-flex; align-items: center;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.rules-more summary::-webkit-details-marker { display: none; }
+.rules-more[open] summary { margin-bottom: 8px; }
+
+.field-help { color: var(--ink-soft); font-size: 0.9375rem; margin-top: -8px; }
 
 .field-label { display: block; font-weight: 600; font-size: 1rem; margin-bottom: 8px; color: var(--ink); }
 
@@ -326,7 +410,9 @@ textarea:focus, input[type="text"]:focus {
 
 @media (hover: hover) {
   button.pill:hover { color: var(--accent); border-color: var(--accent); }
-  .kitchen:hover { background: color-mix(in srgb, var(--turmeric) 9%, transparent); }
+  .kitchen:hover { background: color-mix(in srgb, var(--k) 11%, var(--surface)); border-color: color-mix(in srgb, var(--k) 45%, var(--rule)); }
+  .starter:hover { border-color: color-mix(in srgb, var(--k) 70%, var(--rule)); }
+  .rules-more summary:hover { text-decoration-thickness: 2px; }
   .kitchen:hover .kitchen-arrow { transform: translateX(4px); }
   .chip:hover { border-color: var(--accent); }
   .back-btn:hover { color: var(--accent); }

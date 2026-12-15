@@ -4,6 +4,14 @@
 
 A Marathi kitchen notebook: cream paper (#FDF6EC) with a 3% grain, terracotta ink (#B23C0B) for titles and actions, one turmeric accent (#E8A020) for step numbers and the share image rule. Playfair Display for headings and the italic story line, Mukta for body text (it also covers Devanagari if Marathi text is added later). Ruled rows instead of cards, 8 px radius on controls, 12 px on panels.
 
+## The cooks are the design (Dec 15, 2026)
+
+- Each cook has a kitchen colour, in profile order: terracotta #C2410C, turmeric #B7791F, kokum #8E3B5E, curry leaf #4D7C3A, coconut husk #8A5A2B. It tints her card, her starter, her rules box and the ring round her portrait. Text stays in ink colours, so contrast never depends on her colour.
+- Portraits are watercolour illustrations made from one family photo (`web/portraits/`, 320 px WebP, plus `sisters.webp` for the group). The original photo is not in the repo. Cooks without a portrait show their initial in their colour.
+- The home page leads with the family picture, then one-tap starters (her signature dish), then the cook cards. Nobody has to face an empty box.
+- Her tips appear as "her kitchen rules": two shown, the rest behind one tap.
+- "Larger text" scales the root font size by 18.75%. Every size is in rem, so nothing else needs to change.
+
 ## Rules this site follows
 
 - Phone first. Most visitors arrive from WhatsApp or LinkedIn on a phone. Every tap target is 40 px or taller; text inputs are 17 px so iOS does not zoom.
