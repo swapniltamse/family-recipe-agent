@@ -176,7 +176,6 @@ button.pill:active { transform: scale(0.97); }
   box-shadow: var(--shadow);
   background: color-mix(in srgb, var(--turmeric) 12%, var(--surface));
 }
-.family-photo figcaption { font-size: 0.875rem; color: var(--ink-faint); margin-top: 8px; text-wrap: balance; }
 
 /* Portraits: an illustration when one exists, otherwise her initial in her kitchen colour. */
 .portrait {
