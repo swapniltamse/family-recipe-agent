@@ -76,6 +76,34 @@ body::before {
 }
 [data-theme="dark"] body::before { opacity: 0.05; }
 
+/* Karwar on the left, Mumbai on the right: where the sisters come from and where they live.
+   Wide screens: fills the empty sides, masked clear behind the 640px column.
+   Phones: a small band behind the title that fades out as you scroll past it.
+   MAKE IT YOURS: swap portraits/backdrop.webp for your family's places, or delete this rule. */
+body::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 240px;
+  pointer-events: none;
+  z-index: 0;
+  background: url("portraits/backdrop.webp") center top / auto 100% no-repeat;
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+@media (min-width: 960px) {
+  body::after {
+    position: fixed; inset: 0; height: auto;
+    background-size: cover; background-position: center bottom;
+    opacity: 0.6;
+    -webkit-mask-image: linear-gradient(to right, #000 12%, transparent calc(50% - 300px), transparent calc(50% + 300px), #000 88%);
+    mask-image: linear-gradient(to right, #000 12%, transparent calc(50% - 300px), transparent calc(50% + 300px), #000 88%);
+  }
+}
+[data-theme="dark"] body::after { opacity: 0.12; }
+@media (min-width: 960px) { [data-theme="dark"] body::after { opacity: 0.18; } }
+
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 p, li, label { text-wrap: pretty; }
 a { color: var(--accent); text-underline-offset: 3px; }
@@ -557,6 +585,7 @@ textarea:focus, input[type="text"]:focus {
 /* ── Print ── */
 @media print {
   body { background: #fff; color: #000; padding: 0; font-size: 12pt; }
+  body::after { display: none; }
   body::before, .topbar, .site-footer, .toast, .skip-link { display: none !important; }
   .screen { display: none !important; animation: none !important; }
   #screen-result { display: block !important; padding: 0; }
