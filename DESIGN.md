@@ -2,7 +2,11 @@
 
 ## Aesthetic anchor
 
-A Marathi kitchen notebook: cream paper (#FDF6EC) with a 3% grain, terracotta ink (#B23C0B) for titles and actions, one turmeric accent (#E8A020) for step numbers and the share image rule. Playfair Display for headings and the italic story line, Mukta for body text (it also covers Devanagari if Marathi text is added later). Ruled rows instead of cards, 8 px radius on controls, 12 px on panels.
+A Marathi kitchen notebook: cream paper (#FDF6EC) with a 3% grain, terracotta ink (#B23C0B) for titles and actions, one turmeric accent (#E8A020) for the share image rule. Tiro Devanagari Marathi for headings, one regular weight, no italics; Mukta for body text (both cover Devanagari if Marathi text is added later). Ruled rows instead of cards, 8 px radius on controls, 12 px on panels.
+
+## Less AI-made (Dec 18, 2026)
+
+Swap said the site looked AI-made. Changes: Playfair Display and its italic intro (the default "warm serif" of generated pages) replaced by Tiro Devanagari Marathi; the numbered 1-2-3 step row replaced by one plain sentence; the intro runs the full column (no `34ch` cap); the family picture is mounted like an album print with a paper border; the painted backdrop is desaturated and dimmer (`saturate(0.55) sepia(0.2)`, 0.42 on desktop). Check new text with `wrap-scan.py`, which flags squeezed paragraphs.
 
 ## The cooks are the design (Dec 15, 2026)
 
